@@ -17,5 +17,16 @@ def build_retriever(pdf_path:str):
     loader=PyPDFLoader(pdf_path)
     document=loader.load()
 
+    splitter=RecursiveCharacterTextSplitter(chunk_size=800,chunk_overlap=100)
+
+    chunks=splitter.split_documents(document)
+
+    vectorstore=FAISS.from_documents(chunks)
+
+    return vectorstore.as_retriever(search_kwargs={"k":4})
+
+acedemic_retriever=build_retriever("academcis_handbook.pdf")
+fee_retriever=build_retriever("fee_stucture.pdf")
+
     
 
