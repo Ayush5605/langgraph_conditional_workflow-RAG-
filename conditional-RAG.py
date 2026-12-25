@@ -1,4 +1,5 @@
 import os
+from typing import Literal
 from typing import TypedDict,Annotated
 from langchain_groq import ChatGroq
 from langgraph.graph.message import add_messages
@@ -119,6 +120,19 @@ def response_node(state:State)->dict:
 
     response = llm.invoke(prompt)
     return {"messages": [("ai", response.content.strip())]}
+
+
+
+#router func
+
+def route_query(state:State)->Literal['academic_node','fee_node','general_node']:
+    if state['query_type']=='academic':
+        return 'academic_node'
+    elif state['query_type']=='fee':
+        return 'fee_node'
+    else:
+        return 'general_node'
+
 
 
 
