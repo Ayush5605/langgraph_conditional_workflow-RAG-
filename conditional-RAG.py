@@ -28,5 +28,22 @@ def build_retriever(pdf_path:str):
 acedemic_retriever=build_retriever("academcis_handbook.pdf")
 fee_retriever=build_retriever("fee_stucture.pdf")
 
+
+llm=ChatGroq(
+    model="openai/gpt-oss-120b",
+    api_key=os.getenv("GROQ_API_KEY"),
+    temperature=0.4
+)
+
+class State(TypedDict):
+    program: str
+    messages :Annotated[list,add_messages]
+    query_type: str
+    retrieved_context: str
+
+
+
+
+
     
 
