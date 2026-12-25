@@ -22,7 +22,7 @@ def build_retriever(pdf_path:str):
 
     chunks=splitter.split_documents(document)
 
-    vectorstore=FAISS.from_documents(chunks)
+    vectorstore=FAISS.from_documents(chunks,embeddings)
 
     return vectorstore.as_retriever(search_kwargs={"k":4})
 
@@ -39,7 +39,7 @@ llm=ChatGroq(
 class State(TypedDict):
     programme: str
     messages :Annotated[list,add_messages]
-    query_type: str
+    query_type: Literal["academic","fee","general"]
     retrieved_context: str
 
 
@@ -63,12 +63,12 @@ def Classifier_node(state:State)->dict:
     )
 
     response=llm.invoke(prompt)
-    category=response.content.stip().lower()
+    category=response.content.strip().lower()
 
     if "academic" in category:
         category="academic" 
     elif "fee" in category:
-         categoy="fee"
+         category="fee"
     else:
         category="general" 
 
@@ -94,7 +94,7 @@ def fee_node(state:State)->dict:
 def general_node(state:State)->dict:
     """Answers directly using the LLM's own knowledge,no retrieval needed."""
     
-    return {"retrieved_context":"No_RETRIEVAL_NEEDED"}
+    return {"retrieved_context":"NO_RETRIEVAL_NEEDED"}
        
 def response_node(state:State)->dict:
     """Generates the final answer, personalized using the student's programme."""
@@ -134,6 +134,36 @@ def route_query(state:State)->Literal['academic_node','fee_node','general_node']
         return 'general_node'
 
 
+graph=StateGraph(State)
+
+graph.add_node("Classifier_node",Classifier_node)
+graph.add_node("academic_node",academic_node)
+graph.add_node("fee_node",fee_node)
+graph.add_node("general_node",general_node)
+graph.add_node("response_node",response_node)
+
+graph.add_edge(START,"Classifier_node")
+
+graph.add_conditional_edges(
+    "Classifier_node",route_query
+)
+graph.add_edge("academic_node","response_node")
+graph.add_edge("fee_node","response_node")
+graph.add_edge("general_node","response_node")
+
+graph.add_edge("response_node",END)
+
+app=graph.compile()
+
+
+result = app.invoke({
+    "programme": "Computer Engineering",
+    "messages": [
+        ("human", "What are the attendance requirements?")
+    ]
+})
+
+print(result["messages"][-1].content)
 
 
 
