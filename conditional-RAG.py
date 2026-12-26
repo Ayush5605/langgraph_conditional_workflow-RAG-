@@ -8,6 +8,7 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
+
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -26,8 +27,8 @@ def build_retriever(pdf_path:str):
 
     return vectorstore.as_retriever(search_kwargs={"k":4})
 
-acedemic_retriever=build_retriever("academcis_handbook.pdf")
-fee_retriever=build_retriever("fee_stucture.pdf")
+acedemic_retriever=build_retriever("academics_handbook.pdf")
+fee_retriever=build_retriever("fee_structure.pdf")
 
 
 llm=ChatGroq(
@@ -156,14 +157,36 @@ graph.add_edge("response_node",END)
 app=graph.compile()
 
 
-result = app.invoke({
-    "programme": "Computer Engineering",
-    "messages": [
-        ("human", "What are the attendance requirements?")
-    ]
-})
+print("welcome to the College assistant \n\n")
 
-print(result["messages"][-1].content)
+print("which programe are you in ")
+print("1. BCA")
+print("2. BBA")
+print("3. B.com (H)")
+
+choice = input("\nEnter 1, 2 or 3 ")
+
+programme_map = {
+    "1": "BCA",
+    "2": "BBA",
+    "3": "B.Com (H)"
+}
+student_programme = programme_map.get(choice, "BCA")
+
+print(f"\nGreat! You're set as a {student_programme} student.")
+
+while True:
+    user_query = input("You:  ")
+
+    if user_query.lower() in ["exit","quit"]:
+        break
+    
+    result = app.invoke({
+        "programme": student_programme,
+        "messages": [("human",user_query)]
+    })
+
+    print(f"Assistant : {result['messages'][-1].content}")
 
 
 

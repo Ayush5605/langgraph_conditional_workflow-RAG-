@@ -11,3 +11,5 @@ langchain-huggingface
 sentence-transformers
 faiss-cpu
 pypdf
+langchain-pdf
+streamlit
